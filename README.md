@@ -116,37 +116,31 @@ some create temporary assets.
 
 ## Standalone plugin synchronization
 
-Changes pushed to `5.5` under `CppTemplateGenerator/` or `TextureChannelPacker/`
-are exported by the **Sync standalone plugins** workflow to the matching
-repository's `5.5` branch:
+Pushes to `5.5` and `5.8` export changed CppTemplateGenerator, TextureChannelPacker
+and DataAssetManager payloads to the **same version branch** of each standalone
+repository. Destination version branches must already exist. `main` and unrelated
+branches do not publish. Manual dispatch uses the selected release branch and can
+select one plugin or all three. No-op exports create no commits.
+The initial branch-creation push does not export the bootstrap payload. Wait for the
+first validated Tools-Project synchronization before manually exporting a new branch.
 
-- [CppTemplateGenerator](https://github.com/HexForgeDeveloper/CppTemplateGenerator/tree/5.5)
-- [TextureChannelPacker](https://github.com/HexForgeDeveloper/TextureChannelPacker/tree/5.5)
+The upstream Tools-Project publication must validate the exact source revision before
+pushing to this collection. It uses a deploy key, allowing the downstream workflow to
+trigger. GitHub's default GITHUB_TOKEN push behavior must not be used for that chain.
 
-Only the affected plugin is selected on a normal push. A destination commit is
-created only when its exported payload differs. Manual dispatch on the `5.5` branch can select one
-plugin or both. Changes to the synchronization implementation recheck both
-repositories, while unchanged payloads still produce no commits.
+The export manages tracked `Source`, `Config`, `Content`, `Resources` and `Shaders`,
+the plugin descriptor and `LICENSE`. Standalone README files, workflows and Git settings
+are preserved. Generated/local files are excluded; stale payload files are removed only
+inside managed directories. DataAssetManager's standalone release excludes its test
+module and removes the development-only registration from the exported descriptor.
 
-The export manages tracked `Source`, `Config`, `Content`, `Resources` and `Shaders`
-directories, the plugin descriptor and `LICENSE`. Standalone README files, test
-instructions, repository workflows and Git settings are maintained separately.
-Generated files and local working materials are excluded. Stale payload files are
-removed only inside the managed directories. The destination `main` branches and
-other engine-version branches are not modified.
-
-The workflow requires these Actions secrets in **Tools-Plugins**, each containing
-a dedicated SSH private deploy key with write access to its destination:
+Required collection secrets (dedicated write-enabled deploy keys):
 
 - `CPP_TEMPLATE_GENERATOR_DEPLOY_KEY`
 - `TEXTURE_CHANNEL_PACKER_DEPLOY_KEY`
+- `DATA_ASSET_MANAGER_DEPLOY_KEY`
 
-The upstream Tools-Project workflow pushes using a deploy key, so those updates
-can trigger this downstream workflow. No workflow writes changes back upstream.
-The current chain is `Tools-Project/5.5` -> `Tools-Plugins/5.5` -> the standalone `5.5` branches;
-new engine versions need their own explicit mapping and validation. Pushes to `main` do not run this export; manual dispatches selected on other branches are skipped.
-
-Run the synchronization tooling tests locally with:
+Run payload and branch-routing regression tests with:
 
 ```sh
 python -m unittest discover -s DevOps/Tests -p 'test_*.py' -v

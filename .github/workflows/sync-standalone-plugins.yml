@@ -2,14 +2,14 @@ name: Sync standalone plugins
 
 on:
   push:
-    branches: ['5.5']
+    branches: ['5.5', '5.8']
     paths:
       - 'CppTemplateGenerator/**'
       - 'TextureChannelPacker/**'
       - 'DataAssetManager/**'
       - '.github/workflows/sync-standalone-plugins.yml'
       - 'DevOps/Sync-StandalonePlugin.py'
-      - 'DevOps/Tests/test_sync_standalone_plugin.py'
+      - 'DevOps/Tests/**'
   workflow_dispatch:
     inputs:
       plugin:
@@ -22,14 +22,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: sync-standalone-plugins-5.5
+  group: sync-standalone-plugins-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   sync:
-    if: github.ref == 'refs/heads/5.5'
+    # Branch creation seeds release history; wait for the first validated payload update.
+    if: >-
+      (github.ref == 'refs/heads/5.5' || github.ref == 'refs/heads/5.8') &&
+      (github.event_name != 'push' || !github.event.created)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      VERSION_BRANCH: ${{ github.ref_name }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +50,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           path: source
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Test synchronization rules
@@ -67,7 +73,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: HexForgeDeveloper/${{ matrix.plugin }}
-          ref: '5.5'
+          ref: ${{ env.VERSION_BRANCH }}
           ssh-key: ${{ secrets[matrix.secret] }}
           path: destination
       - name: Synchronize tracked plugin payload
@@ -85,6 +91,7 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          case "$VERSION_BRANCH" in 5.5|5.8) ;; *) echo 'Unsupported release branch' >&2; exit 1 ;; esac
           git add -A -- .
           if git diff --cached --quiet; then
             echo "$PLUGIN is already synchronized; no commit is needed."
@@ -94,4 +101,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Sync $PLUGIN from Tools-Plugins ${SOURCE_SHA}" \
             -m "Source: https://github.com/HexForgeDeveloper/Tools-Plugins/commit/${SOURCE_SHA}"
-          git push origin HEAD:5.5
+          git push origin "HEAD:$VERSION_BRANCH"
