@@ -25,3 +25,4 @@ package-lock.json
 # Python tooling cache
 __pycache__/
 *.py[cod]
+/package-lock.json
