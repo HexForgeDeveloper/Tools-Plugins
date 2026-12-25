@@ -1,6 +1,7 @@
 # Tools Plugins
 
-Reusable Unreal Engine 5.5 plugins maintained by HexForgeDeveloper. Extracted from
+Reusable Unreal Engine 5.8 plugins maintained by HexForgeDeveloper. The `main`
+branch tracks UE 5.8; use the `5.5` branch for UE 5.5 compatibility. Extracted from
 [Tools Project](https://github.com/HexForgeDeveloper/Tools-Project), including the
 current UNotepad Verse editing support. This repository contains source code;
 Unreal builds the modules for the consuming project.
@@ -29,15 +30,15 @@ or language server integration.
 From the root of a Git-tracked Unreal project:
 
 ```sh
-git submodule add -b 5.5 https://github.com/HexForgeDeveloper/Tools-Plugins.git Plugins/ToolsPlugins
+git submodule add -b 5.8 https://github.com/HexForgeDeveloper/Tools-Plugins.git Plugins/ToolsPlugins
 git add .gitmodules Plugins/ToolsPlugins
 git commit -m "Add Tools Plugins submodule"
 ```
 
 Unreal discovers the individual `.uplugin` files below `Plugins/ToolsPlugins`.
 Enable the desired plugins in Edit > Plugins, regenerate project files where
-needed, and build the project's Editor target. Requires Unreal Engine 5.5 and a
-compatible C++ toolchain. Other engine versions have not been verified.
+needed, and build the project's Editor target. Requires Unreal Engine 5.8 and a
+compatible C++ toolchain. For UE 5.5, use the separate `5.5` branch.
 
 Do not keep another copy of the same plugin installed in the project or engine:
 duplicate plugin/module names can prevent discovery or compilation.
@@ -61,7 +62,7 @@ plugin version. From the parent project root:
 
 ```sh
 git -C Plugins/ToolsPlugins fetch origin
-git -C Plugins/ToolsPlugins checkout origin/5.5
+git -C Plugins/ToolsPlugins checkout origin/5.8
 git add Plugins/ToolsPlugins
 git commit -m "Update Tools Plugins"
 ```
