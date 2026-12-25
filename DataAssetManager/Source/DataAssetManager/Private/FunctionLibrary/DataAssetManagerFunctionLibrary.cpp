@@ -110,6 +110,11 @@ bool DataAssetManager::ArePropertyValuesIdentical(const FProperty* Property, con
 
 FString DataAssetManager::GetAssetDiskSize(const FAssetData& AssetData)
 {
+	if (!AssetData.IsValid())
+	{
+		return DataAssetManager::UnknownStr;
+	}
+
 	constexpr double ConversionFactor = 1024.0;
 
 	FString PackageFileName;
@@ -208,9 +213,6 @@ void DataAssetManager::CreateNewDataAsset(UClass* AssetClass, const FString& Dir
 		UE_LOG(SDataAssetManagerLog, Error, TEXT("Failed to create Data Asset: Name=%s, Path=%s"), *FinalAssetName, *AssetPath);
 		return;
 	}
-
-	NewAsset->MarkPackageDirty();
-	FAssetRegistryModule::AssetCreated(NewAsset);
 
 	const FContentBrowserModule& ContentBrowserModule = FModuleManager::LoadModuleChecked<FContentBrowserModule>(DataAssetManager::ModuleName::ContentBrowser);
 	TArray<UObject*> AssetsToSync;

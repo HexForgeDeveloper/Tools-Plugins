@@ -1,6 +1,7 @@
 // Copyright (c) 2026 DimAlek. All Rights Reserved.
 
 #include "UI/SFolderTreeWidget.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Algo/AnyOf.h"
 #include "Utils/DataAssetManagerPathUtils.h"
 
@@ -232,7 +233,7 @@ void SFolderTreeWidget::PopulatePluginSubFolders(const TSharedPtr<FAssetTreeFold
 
 	TArray<FString> SubPaths;
 	FAssetRegistryModule& AssetRegistry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
-	AssetRegistry.Get().GetSubPaths(ParentItem->FolderPath, SubPaths, true);
+	AssetRegistry.Get().GetSubPaths(ParentItem->FolderPath, SubPaths, false);
 
 	ParentItem->SubItems.Reserve(SubPaths.Num());
 	for (const auto& SubPath : SubPaths)
@@ -271,7 +272,7 @@ void SFolderTreeWidget::UpdateFolderTree()
 	RootContent->bIsRoot = true;
 	RootContent->bIsExpanded = false;
 	RootContent->bIsVisible = true;
-	RootContent->Parent = nullptr;
+	RootContent->Parent.Reset();
 
 	FillTreeFromPath(RootContent, CachedExpandedItems);
 
@@ -284,7 +285,7 @@ void SFolderTreeWidget::UpdateFolderTree()
 	RootPlugins->bIsRoot = true;
 	RootPlugins->bIsExpanded = false;
 	RootPlugins->bIsVisible = true;
-	RootPlugins->Parent = nullptr;
+	RootPlugins->Parent.Reset();
 
 	const TArray<TSharedRef<IPlugin>> EnabledPlugins{ IPluginManager::Get().GetEnabledPlugins() };
 	RootPlugins->SubItems.Reserve(EnabledPlugins.Num());
@@ -365,7 +366,7 @@ bool SFolderTreeWidget::TreeItemIsExpanded(const TSharedPtr<FAssetTreeFolderNode
 		{
 			CurrentItem->bIsExpanded = true;
 			FolderTreeState.TreeListView->SetItemExpansion(CurrentItem, CurrentItem->bIsExpanded);
-			CurrentItem = CurrentItem->Parent;
+			CurrentItem = CurrentItem->Parent.Pin();
 		}
 
 		return true;

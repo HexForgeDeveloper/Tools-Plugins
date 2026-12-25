@@ -39,21 +39,56 @@ public:
 	static void MoveArrayElement(const TSharedPtr<IPropertyHandle>& PropertyHandle, TWeakPtr<IPropertyUtilities> WeakPropertyUtilities, int32 Offset);
 
 private:
+	/** @brief Allows regression tests to verify range state through real property handles. */
+	friend class FDetailsRandomRangeStateTest;
+
+	/** @brief Effective bounds and whether a manual edit overrides live settings and metadata. */
 	struct FRandomNumericRange
 	{
 		double Min = 0.0;
 		double Max = 0.0;
+
+		/** @brief Manual edits freeze both bounds until reset; inherited bounds are resolved on every read. */
+		bool bUserOverride = false;
 	};
 
-	FRandomNumericRange& GetOrCreateRandomNumericRange(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+	
+	/** @brief Sets the lower bound and raises the upper bound if needed to keep the range ordered. */
 	void SetRandomNumericRangeMin(const TSharedPtr<IPropertyHandle>& PropertyHandle, double Value);
+	
+	/** @brief Sets the upper bound and lowers the lower bound if needed to keep the range ordered. */
 	void SetRandomNumericRangeMax(const TSharedPtr<IPropertyHandle>& PropertyHandle, double Value);
+	
+	/** @brief Returns whether the range controls are expanded for the given property. */
 	bool IsRandomRangeExpanded(const TSharedPtr<IPropertyHandle>& PropertyHandle) const;
+	
+	/** @brief Toggles the range controls' expanded state for the given property. */
 	void ToggleRandomRangeExpanded(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+
+	/** @brief Resolves live defaults unless the property has a manual range override. */
+	FRandomNumericRange& GetOrCreateRandomNumericRange(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+	
+	/** @brief Creates a button whose arrow reflects and toggles the expanded state of the range controls. */
 	TSharedRef<SWidget> MakeRandomRangeToggleButton(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+	
+	/** @brief Creates the Min and Max inputs with numeric formatting appropriate for the property type. */
 	TSharedRef<SWidget> MakeRandomRangeControls(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+
+	/** @brief Checks whether this property has a manually overridden random range. */
+	bool HasRandomNumericRangeOverride(const TSharedPtr<IPropertyHandle>& PropertyHandle) const;
+
+	/** @brief Removes the manual override so subsequent reads use current settings and metadata. */
+	void ResetRandomNumericRange(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+
+	/** @brief Builds the control that restores the property's default random range. */
+	TSharedRef<SWidget> MakeRandomRangeResetButton(const TSharedPtr<IPropertyHandle>& PropertyHandle);
+	
+	/** @brief Creates a button that randomizes the property value and is enabled when the property supports randomization. */
 	TSharedRef<SWidget> MakeRandomizeButton(const TSharedPtr<IPropertyHandle>& PropertyHandle, const TWeakPtr<IPropertyUtilities>& WeakPropertyUtilities);
 
+	/** @brief Stores the numeric randomization bounds by property path key. */
 	TMap<FString, FRandomNumericRange> RandomNumericRanges;
+	
+	/** @brief Tracks expanded properties separately for each selected asset set. */
 	TSet<FString> ExpandedRandomRangeKeys;
 };
